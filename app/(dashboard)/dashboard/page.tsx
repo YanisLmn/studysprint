@@ -1,103 +1,210 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { BookOpen, Flame, CalendarDays, Trophy } from "lucide-react";
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import {
+  BookOpen,
+  Brain,
+  ClipboardCheck,
+  Target,
+  Trophy,
+  Upload,
+} from "lucide-react";
+
+import { getCourses } from "@/lib/courses";
+import { getFlashcardDecks } from "@/lib/flashcards";
+import { getQuizzes } from "@/lib/quiz";
+import { getResults, type QuizResult } from "@/lib/results";
 
 export default function Dashboard() {
+  const [courseCount, setCourseCount] = useState(0);
+  const [cardCount, setCardCount] = useState(0);
+  const [quizCount, setQuizCount] = useState(0);
+  const [results, setResults] = useState<QuizResult[]>([]);
+
+  useEffect(() => {
+    setCourseCount(getCourses().length);
+
+    setCardCount(
+      getFlashcardDecks().reduce(
+        (total, deck) => total + deck.cards.length,
+        0
+      )
+    );
+
+    setQuizCount(getQuizzes().length);
+    setResults(getResults());
+  }, []);
+
+  const correct = results.reduce(
+    (total, result) => total + result.score,
+    0
+  );
+
+  const total = results.reduce(
+    (sum, result) => sum + result.total,
+    0
+  );
+
+  const successRate = total
+    ? Math.round((correct / total) * 100)
+    : 0;
+
+  const stats = [
+    {
+      label: "Cours importés",
+      value: courseCount,
+      icon: BookOpen,
+      color: "bg-indigo-100 text-indigo-600",
+    },
+    {
+      label: "Flashcards créées",
+      value: cardCount,
+      icon: Brain,
+      color: "bg-purple-100 text-purple-600",
+    },
+    {
+      label: "QCM terminés",
+      value: results.length,
+      icon: ClipboardCheck,
+      color: "bg-green-100 text-green-600",
+    },
+    {
+      label: "Taux de réussite",
+      value: total ? `${successRate}%` : "—",
+      icon: Target,
+      color: "bg-orange-100 text-orange-600",
+    },
+  ];
+
   return (
-    <main className="min-h-screen bg-slate-100 p-8">
-      <div className="max-w-6xl mx-auto">
+    <div className="mx-auto max-w-7xl">
+      <h1 className="text-4xl font-bold">
+        Bonjour Yanis 👋
+      </h1>
 
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <h1 className="text-4xl font-bold">
-              Bonjour Yanis 👋
-            </h1>
+      <p className="mt-2 text-slate-500">
+        Prêt à réussir tes examens ?
+      </p>
 
-            <p className="text-slate-500 mt-2">
-              Prêt pour ta session de révision ?
+      <div className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+        {stats.map((stat) => (
+          <div
+            key={stat.label}
+            className="rounded-3xl bg-white p-6 shadow-sm"
+          >
+            <div className={`inline-flex rounded-xl p-3 ${stat.color}`}>
+              <stat.icon size={25} />
+            </div>
+
+            <p className="mt-5 text-3xl font-bold">
+              {stat.value}
+            </p>
+
+            <p className="mt-2 text-sm text-slate-500">
+              {stat.label}
             </p>
           </div>
-
-          <Avatar className="h-14 w-14">
-            <AvatarFallback>YL</AvatarFallback>
-          </Avatar>
-        </div>
-
-        <div className="grid md:grid-cols-4 gap-5">
-
-          <Card>
-            <CardContent className="p-6 flex items-center justify-between">
-              <div>
-                <p className="text-slate-500 text-sm">Série</p>
-                <h2 className="text-3xl font-bold">6</h2>
-              </div>
-
-              <Flame className="text-orange-500" />
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-6 flex items-center justify-between">
-              <div>
-                <p className="text-slate-500 text-sm">Cours</p>
-                <h2 className="text-3xl font-bold">12</h2>
-              </div>
-
-              <BookOpen />
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-6 flex items-center justify-between">
-              <div>
-                <p className="text-slate-500 text-sm">Examens</p>
-                <h2 className="text-3xl font-bold">3</h2>
-              </div>
-
-              <CalendarDays />
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-6 flex items-center justify-between">
-              <div>
-                <p className="text-slate-500 text-sm">XP</p>
-                <h2 className="text-3xl font-bold">2450</h2>
-              </div>
-
-              <Trophy className="text-yellow-500" />
-            </CardContent>
-          </Card>
-
-        </div>
-
-        <Card className="mt-8">
-          <CardHeader>
-            <CardTitle>Progression de la semaine</CardTitle>
-          </CardHeader>
-
-          <CardContent>
-            <Progress value={72} />
-            <p className="mt-4 text-slate-500">
-              Tu as terminé 72 % de tes objectifs cette semaine.
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card className="mt-8">
-          <CardHeader>
-            <CardTitle>🎯 Objectif du jour</CardTitle>
-          </CardHeader>
-
-          <CardContent className="space-y-3">
-            <p>✅ Lire le résumé</p>
-            <p>⬜ Faire 15 flashcards</p>
-            <p>⬜ Réussir le QCM</p>
-          </CardContent>
-        </Card>
-
+        ))}
       </div>
-    </main>
+
+      <div className="mt-8 rounded-3xl bg-indigo-600 p-8 text-white">
+        <h2 className="text-2xl font-bold">
+          Prêt pour une nouvelle révision ?
+        </h2>
+
+        <p className="mt-2 text-indigo-100">
+          Transforme tes cours en supports de révision.
+        </p>
+
+        <Link
+          href="/upload"
+          className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 font-medium text-indigo-600"
+        >
+          <Upload size={20} />
+          Importer un cours
+        </Link>
+      </div>
+
+      <div className="mt-8 grid gap-6 lg:grid-cols-2">
+        <div className="rounded-3xl bg-white p-6 shadow-sm">
+          <h2 className="text-xl font-bold">
+            Mes performances
+          </h2>
+
+          <p className="mt-6 text-4xl font-bold text-indigo-600">
+            {total ? `${successRate}%` : "—"}
+          </p>
+
+          <p className="mt-2 text-slate-500">
+            Taux de réussite global
+          </p>
+
+          <div className="mt-5 h-3 rounded-full bg-slate-100">
+            <div
+              className="h-3 rounded-full bg-indigo-600 transition-all"
+              style={{ width: `${successRate}%` }}
+            />
+          </div>
+
+          <p className="mt-5 text-sm text-slate-500">
+            {correct} bonnes réponses sur {total}
+          </p>
+
+          <p className="mt-2 text-sm text-slate-500">
+            {quizCount} QCM disponibles
+          </p>
+        </div>
+
+        <div className="rounded-3xl bg-white p-6 shadow-sm">
+          <h2 className="text-xl font-bold">
+            Derniers résultats
+          </h2>
+
+          {results.length === 0 && (
+            <p className="mt-5 text-slate-500">
+              Termine ton premier QCM pour voir tes résultats.
+            </p>
+          )}
+
+          <div className="mt-5 space-y-3">
+            {results.slice(0, 5).map((result) => (
+              <div
+                key={result.id}
+                className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 p-4"
+              >
+                <div className="flex items-center gap-3">
+                  <Trophy
+                    size={22}
+                    className="shrink-0 text-amber-500"
+                  />
+
+                  <div>
+                    <p className="font-medium">
+                      {result.courseName}
+                    </p>
+
+                    <p className="text-xs text-slate-500">
+                      {new Date(result.date).toLocaleDateString("fr-FR")}
+                    </p>
+                  </div>
+                </div>
+
+                <p className="font-bold text-indigo-600">
+                  {(result.score / result.total * 10).toFixed(1)}/10
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <Link
+            href="/quiz"
+            className="mt-5 inline-block font-medium text-indigo-600"
+          >
+            Accéder à mes QCM →
+          </Link>
+        </div>
+      </div>
+    </div>
   );
 }

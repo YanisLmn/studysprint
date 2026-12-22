@@ -1,5 +1,5 @@
 "use client";
-
+import { saveResult } from "@/lib/results";
 import { useEffect, useState } from "react";
 import { getQuizzes, type Quiz } from "@/lib/quiz";
 import Link from "next/link";
@@ -36,16 +36,22 @@ export default function QuizPage() {
     }
   }
 
-  function nextQuestion() {
-    if (!selected || answer === null) return;
+ function nextQuestion() {
+  if (!selected || answer === null || finished) return;
 
-    if (index === selected.questions.length - 1) {
-      setFinished(true);
-    } else {
-      setIndex(index + 1);
-      setAnswer(null);
-    }
+  if (index === selected.questions.length - 1) {
+    saveResult(
+      selected.courseName,
+      score,
+      selected.questions.length
+    );
+
+    setFinished(true);
+  } else {
+    setIndex(index + 1);
+    setAnswer(null);
   }
+}
 
   return (
     <div className="max-w-4xl mx-auto">
