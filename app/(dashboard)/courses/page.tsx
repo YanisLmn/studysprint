@@ -1,5 +1,6 @@
 "use client";
-
+import { saveQuiz } from "@/lib/quiz";
+import { saveFlashcards } from "@/lib/flashcards";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -54,11 +55,29 @@ async function generate(
 
     const data = await response.json();
 
+console.log("Réponse API :", data);
+
+if (type === "flashcards" && !Array.isArray(data.cards)) {
+  throw new Error("L'API ne renvoie pas les cartes.");
+}
+
     if (!response.ok) {
       throw new Error(data.error);
     }
 
-    setResult(data.message);
+    if (type === "flashcards" && Array.isArray(data.cards)) {
+  saveFlashcards(course.name, data.cards);
+}
+
+if (type === "quiz") {
+  if (!Array.isArray(data.questions)) {
+    throw new Error("L'API ne renvoie pas les questions.");
+  }
+
+  saveQuiz(course.name, data.questions);
+}
+
+setResult(data.message);
  } catch (err) {
   console.error(err);
   setGenerationError(

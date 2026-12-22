@@ -26,38 +26,90 @@ export async function POST(request: Request) {
     }
 
     if (type === "flashcards") {
-      const flashcards = sentences
+      const cards = sentences
         .slice(0, 10)
-        .map((sentence: string, index: number) => {
+        .map((sentence: string) => {
           const words = sentence.split(/\s+/);
-          const answer = words.find(
-            (word) => word.length > 7
-          ) || words[0];
 
-          const question = sentence.replace(
+          const answer =
+            words.find((word) => word.length > 7) ||
+            words[0];
+
+          return {
+            question: sentence.replace(answer, "________"),
             answer,
-            "________"
-          );
-
-          return `Flashcard ${index + 1}\nQuestion : ${question}\nRéponse : ${answer}`;
+          };
         });
+
+      if (cards.length === 0) {
+        return NextResponse.json(
+          { error: "Le cours ne contient pas assez de texte." },
+          { status: 400 }
+        );
+      }
 
       return NextResponse.json({
         success: true,
-        message: flashcards.join("\n\n"),
+        cards,
+        message: `${cards.length} flashcards générées !`,
       });
     }
 
     if (type === "quiz") {
-      const quiz = sentences
-        .slice(0, 5)
-        .map((sentence: string, index: number) => {
-          return `Question ${index + 1}\nCette affirmation figure-t-elle dans le cours ?\n${sentence}\nA. Vrai\nB. Faux\nCorrection : A`;
-        });
+      const vocabulary: string[] = Array.from(
+        new Set<string>(
+          (text.match(/\p{L}{6,}/gu) || [])
+            .map((word: string) => word.toLowerCase())
+        )
+      );
+
+      function shuffle<T>(items: T[]): T[] {
+        const result = [...items];
+
+        for (let i = result.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [result[i], result[j]] = [result[j], result[i]];
+        }
+
+        return result;
+      }
+
+      const questions = sentences.flatMap((sentence: string) => {
+        const answer = sentence.match(/\p{L}{8,}/u)?.[0];
+
+        if (!answer) return [];
+
+        const wrongAnswers = shuffle(
+          vocabulary.filter(
+            (word) => word !== answer.toLowerCase()
+          )
+        ).slice(0, 3);
+
+        if (wrongAnswers.length < 3) return [];
+
+        const options = shuffle([
+          answer,
+          ...wrongAnswers,
+        ]);
+
+        return [{
+          question: sentence.replace(answer, "________"),
+          options,
+          correctAnswer: options.indexOf(answer),
+        }];
+      }).slice(0, 10);
+
+      if (questions.length === 0) {
+        return NextResponse.json(
+          { error: "Pas assez de texte pour créer un QCM." },
+          { status: 400 }
+        );
+      }
 
       return NextResponse.json({
         success: true,
-        message: quiz.join("\n\n"),
+        questions,
+        message: `${questions.length} questions générées !`,
       });
     }
 
