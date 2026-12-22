@@ -1,14 +1,26 @@
 "use client";
 
 import { useState } from "react";
-import { UploadCloud, FileText, X } from "lucide-react";
-
+import {
+  UploadCloud,
+  FileText,
+  X,
+  Sparkles,
+  Loader2,
+} from "lucide-react";
+import { extractPdfText } from "@/lib/pdf";
+import { saveCourse } from "@/lib/courses";
+import { useRouter } from "next/navigation";
 export default function UploadPage() {
+    const router = useRouter();
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [text, setText] = useState("");
+  const [pages, setPages] = useState(0);
 
   function selectFile(selected?: File) {
-    if (!selected) return;
+    if (!selected || loading) return;
 
     if (selected.type !== "application/pdf") {
       setError("Sélectionne un fichier PDF.");
@@ -16,9 +28,46 @@ export default function UploadPage() {
     }
 
     setError("");
+    setText("");
+    setPages(0);
     setFile(selected);
   }
 
+  async function analyzePdf() {
+    if (!file || loading) return;
+
+    setLoading(true);
+    setError("");
+    setText("");
+    setPages(0);
+
+    try {
+      const result = await extractPdfText(file);
+
+      setText(result.text);
+      setPages(result.pages);
+
+      if (!result.text.trim()) {
+        setError("Aucun texte détecté dans ce PDF.");
+      }
+    } catch (err) {
+      console.error(err);
+      setError("Impossible de lire ce PDF.");
+    } finally {
+      setLoading(false);
+    }
+  }
+function handleSaveCourse() {
+    if (!file || !text.trim() || loading) return;
+
+    try {
+      saveCourse(file.name, text, pages);
+      router.push("/courses");
+    } catch (err) {
+      console.error(err);
+      setError("Impossible d'enregistrer le cours.");
+    }
+  }
   return (
     <div className="max-w-4xl mx-auto">
       <h1 className="text-3xl font-bold">
@@ -50,6 +99,7 @@ export default function UploadPage() {
         <input
           type="file"
           accept="application/pdf"
+          disabled={loading}
           className="hidden"
           onChange={(e) => {
             selectFile(e.target.files?.[0]);
@@ -67,19 +117,89 @@ export default function UploadPage() {
       )}
 
       {file && (
-        <div className="mt-6 flex items-center gap-4 rounded-2xl bg-white p-5 shadow-sm">
-          <FileText size={32} className="text-indigo-600" />
+        <>
+          <div className="mt-6 flex items-center gap-4 rounded-2xl bg-white p-5 shadow-sm">
+            <FileText size={32} className="text-indigo-600" />
 
-          <div className="flex-1 min-w-0">
-            <p className="font-semibold truncate">{file.name}</p>
-            <p className="text-sm text-slate-500">
-              {(file.size / 1024 / 1024).toFixed(2)} Mo
-            </p>
+            <div className="flex-1 min-w-0">
+              <p className="font-semibold truncate">
+                {file.name}
+              </p>
+
+              <p className="text-sm text-slate-500">
+                {(file.size / 1024 / 1024).toFixed(2)} Mo
+              </p>
+            </div>
+
+            <button
+              aria-label="Supprimer le PDF"
+              disabled={loading}
+              onClick={() => {
+                setFile(null);
+                setText("");
+                setPages(0);
+                setError("");
+              }}
+            >
+              <X size={20} />
+            </button>
           </div>
 
-          <button onClick={() => setFile(null)}>
-            <X size={20} />
+          <button
+            onClick={analyzePdf}
+            disabled={loading}
+            className="mt-6 w-full flex items-center justify-center gap-3 rounded-xl bg-indigo-600 py-4 font-semibold text-white hover:bg-indigo-700 disabled:opacity-50 transition"
+          >
+            {loading ? (
+              <>
+                <Loader2 className="animate-spin" />
+                Analyse en cours...
+              </>
+            ) : (
+              <>
+                <Sparkles size={20} />
+                Analyser mon cours
+              </>
+            )}
           </button>
+        </>
+      )}
+
+      {text && (
+        <div className="mt-8 rounded-3xl bg-white p-6 shadow-sm">
+          <h2 className="text-xl font-bold text-green-600">
+            ✓ PDF analysé avec succès
+          </h2>
+
+          <div className="mt-5 grid grid-cols-2 gap-4">
+            <div className="rounded-xl bg-slate-100 p-4">
+              <p className="text-sm text-slate-500">Pages</p>
+              <p className="text-2xl font-bold">{pages}</p>
+            </div>
+
+            <div className="rounded-xl bg-slate-100 p-4">
+              <p className="text-sm text-slate-500">Mots extraits</p>
+              <p className="text-2xl font-bold">
+                {text.trim().split(/\s+/).length}
+              </p>
+            </div>
+          </div>
+
+          <h3 className="mt-6 font-semibold">
+            Texte extrait
+          </h3>
+
+          <div className="mt-3 max-h-80 overflow-y-auto rounded-xl bg-slate-50 p-4 whitespace-pre-wrap text-sm">
+            {text}
+          </div>
+
+          <button
+            onClick={handleSaveCourse}
+            disabled={loading}
+            className="mt-6 w-full rounded-xl bg-indigo-600 py-4 font-semibold text-white hover:bg-indigo-700 disabled:opacity-50 transition"
+          >
+            Enregistrer dans mes cours
+           </button>
         </div>
       )}
     </div>
