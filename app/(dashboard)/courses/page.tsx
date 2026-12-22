@@ -1,4 +1,5 @@
 "use client";
+import { saveSummary } from "@/lib/summaries";
 import { saveQuiz } from "@/lib/quiz";
 import { saveFlashcards } from "@/lib/flashcards";
 import { useEffect, useState } from "react";
@@ -77,6 +78,10 @@ if (type === "quiz") {
   saveQuiz(course.name, data.questions);
 }
 
+if (type === "summary") {
+  saveSummary(course.name, data.message);
+}
+
 setResult(data.message);
  } catch (err) {
   console.error(err);
@@ -117,9 +122,9 @@ setResult(data.message);
 {generating && <p>Génération en cours...</p>}
 
 {result && (
-  <div className="mt-4 rounded-xl bg-white p-4">
-    {result}
-  </div>
+  <div className="mt-4 rounded-xl bg-white p-4 whitespace-pre-wrap">
+  {result}
+</div>
 )}
 
 {generationError && (

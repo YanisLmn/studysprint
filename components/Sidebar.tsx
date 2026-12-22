@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
   BookOpen,
+  FileText,
   Upload,
   Brain,
   ClipboardCheck,
@@ -15,6 +16,7 @@ import {
 const links = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { name: "Mes cours", href: "/courses", icon: BookOpen },
+  { name: "Mes résumés", href: "/summaries", icon: FileText },
   { name: "Importer", href: "/upload", icon: Upload },
   { name: "Flashcards", href: "/flashcards", icon: Brain },
   { name: "Quiz", href: "/quiz", icon: ClipboardCheck },
