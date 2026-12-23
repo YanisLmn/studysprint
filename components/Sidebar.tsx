@@ -1,5 +1,6 @@
 "use client";
-
+import { useEffect, useState } from "react";
+import { getSettings } from "@/lib/settings";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -25,6 +26,25 @@ const links = [
 ];
 
 export default function Sidebar() {
+  const [profile, setProfile] = useState({
+  firstName: "",
+  studyLevel: "",
+  dailyGoal: 30,
+});
+
+useEffect(() => {
+  function updateProfile() {
+    setProfile(getSettings());
+  }
+
+  updateProfile();
+
+  window.addEventListener("settings-updated", updateProfile);
+
+  return () => {
+    window.removeEventListener("settings-updated", updateProfile);
+  };
+}, []);
   const pathname = usePathname();
 
   return (
@@ -53,13 +73,13 @@ export default function Sidebar() {
 
       <div className="border-t pt-5 flex items-center gap-3">
         <div className="w-10 h-10 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold">
-          YL
+          {profile.firstName.charAt(0).toUpperCase() || "?"}
         </div>
 
         <div>
-          <p className="font-semibold">Yanis</p>
+          <p className="font-semibold">{profile.firstName || "Mon profil"}</p>
           <p className="text-xs text-slate-500">
-            Compte étudiant
+            {profile.studyLevel || "Compte étudiant"}
           </p>
         </div>
       </div>

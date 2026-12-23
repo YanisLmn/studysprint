@@ -1,5 +1,5 @@
 "use client";
-
+import { getSettings } from "@/lib/settings";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -17,12 +17,17 @@ import { getQuizzes } from "@/lib/quiz";
 import { getResults, type QuizResult } from "@/lib/results";
 
 export default function Dashboard() {
+  const [firstName, setFirstName] = useState("");
+const [dailyGoal, setDailyGoal] = useState(30);
   const [courseCount, setCourseCount] = useState(0);
   const [cardCount, setCardCount] = useState(0);
   const [quizCount, setQuizCount] = useState(0);
   const [results, setResults] = useState<QuizResult[]>([]);
 
   useEffect(() => {
+    const settings = getSettings();
+setFirstName(settings.firstName);
+setDailyGoal(settings.dailyGoal);
     setCourseCount(getCourses().length);
 
     setCardCount(
@@ -80,11 +85,11 @@ export default function Dashboard() {
   return (
     <div className="mx-auto max-w-7xl">
       <h1 className="text-4xl font-bold">
-        Bonjour Yanis 👋
+        Bonjour {firstName || "à toi"} 👋
       </h1>
 
       <p className="mt-2 text-slate-500">
-        Prêt à réussir tes examens ?
+        Ton objectif du jour : {dailyGoal} minutes de révision.
       </p>
 
       <div className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
