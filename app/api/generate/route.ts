@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-
+import { generateWithAI } from "@/lib/ai-engine";
 export async function POST(request: Request) {
   try {
     const { text, type } = await request.json();
@@ -10,7 +10,22 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
+if (
+  type !== "summary" &&
+  type !== "flashcards" &&
+  type !== "quiz"
+) {
+  return NextResponse.json(
+    { error: "Type de génération invalide." },
+    { status: 400 }
+  );
+}
 
+const aiResult = await generateWithAI(text, type);
+
+if (aiResult !== null) {
+  return NextResponse.json(aiResult);
+}
     const sentences = text
       .split(/(?<=[.!?])\s+|\n+/)
       .map((s: string) => s.trim())
