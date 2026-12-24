@@ -84,17 +84,17 @@ function handleSaveCourse() {
           e.preventDefault();
           selectFile(e.dataTransfer.files[0]);
         }}
-        className="mt-8 flex flex-col items-center justify-center rounded-3xl border-2 border-dashed border-indigo-300 bg-white p-16 cursor-pointer hover:bg-indigo-50 transition"
+        className="mt-6 flex flex-col items-center justify-center rounded-3xl border-2 border-dashed border-indigo-300 bg-white p-8 text-center cursor-pointer hover:bg-indigo-50 transition sm:mt-8 sm:p-16"
       >
         <UploadCloud size={56} className="text-indigo-600" />
 
-        <h2 className="mt-5 text-xl font-semibold">
-          Glisse ton PDF ici
-        </h2>
+       <h2 className="mt-5 text-lg font-semibold sm:text-xl">
+  Sélectionne ton PDF
+</h2>
 
-        <p className="mt-2 text-slate-500">
-          ou clique pour sélectionner un fichier
-        </p>
+<p className="mt-2 text-sm text-slate-500 sm:text-base">
+  Clique ici ou glisse ton fichier
+</p>
 
         <input
           type="file"

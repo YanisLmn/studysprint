@@ -84,7 +84,7 @@ setDailyGoal(settings.dailyGoal);
 
   return (
     <div className="mx-auto max-w-7xl">
-      <h1 className="text-4xl font-bold">
+      <h1 className="text-2xl font-bold sm:text-4xl">
         Bonjour {firstName || "à toi"} 👋
       </h1>
 
@@ -92,11 +92,11 @@ setDailyGoal(settings.dailyGoal);
         Ton objectif du jour : {dailyGoal} minutes de révision.
       </p>
 
-      <div className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-4">
         {stats.map((stat) => (
           <div
             key={stat.label}
-            className="rounded-3xl bg-white p-6 shadow-sm"
+            className="rounded-2xl bg-white p-4 shadow-sm sm:rounded-3xl sm:p-6"
           >
             <div className={`inline-flex rounded-xl p-3 ${stat.color}`}>
               <stat.icon size={25} />
